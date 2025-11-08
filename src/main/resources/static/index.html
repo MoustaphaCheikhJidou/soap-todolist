@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>TodoList SOAP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-light: #111827;
+            --bg-card: #020617;
+            --accent: #22c55e;
+            --accent-soft: rgba(34,197,94,0.15);
+            --accent-strong: rgba(34,197,94,0.3);
+            --danger: #ef4444;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --border: #1f2933;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0, #020617 50%, #000 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 1100px;
+            padding: 24px;
+        }
+
+        .glass {
+            background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+            border-radius: 20px;
+            border: 1px solid rgba(148,163,184,0.2);
+            box-shadow:
+                0 0 0 1px rgba(15,23,42,1),
+                0 18px 60px rgba(0,0,0,0.6);
+            padding: 24px 24px 18px;
+            backdrop-filter: blur(14px);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .title-block h1 {
+            font-size: 1.8rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-pill {
+            font-size: 0.8rem;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.3);
+            color: var(--muted);
+        }
+
+        .subtitle {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(34,197,94,0.08);
+            border: 1px solid rgba(34,197,94,0.4);
+            color: var(--accent);
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(34,197,94,0.9);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, rgba(15,23,42,0.96), rgba(15,23,42,0.99));
+            border-radius: 16px;
+            border: 1px solid rgba(51,65,85,0.7);
+            padding: 18px 16px 14px;
+            box-shadow:
+                0 1px 0 rgba(148,163,184,0.1),
+                0 18px 40px rgba(15,23,42,0.9);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .card-subtitle {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .pill {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.3);
+            color: var(--muted);
+        }
+
+        /* Formulaire */
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+            gap: 8px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            background: rgba(15,23,42,0.9);
+            border-radius: 10px;
+            border: 1px solid rgba(51,65,85,0.9);
+            padding: 7px 9px;
+            font-size: 0.85rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        textarea {
+            min-height: 55px;
+            resize: vertical;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: rgba(34,197,94,0.9);
+            box-shadow: 0 0 0 1px rgba(34,197,94,0.4);
+            background: rgba(15,23,42,0.96);
+        }
+
+        .actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1px solid rgba(148,163,184,0.6);
+            accent-color: var(--accent);
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 999px;
+            padding: 7px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: radial-gradient(circle at top left, #22c55e, #16a34a);
+            color: #022c22;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow:
+                0 0 0 1px rgba(22,163,74,0.7),
+                0 10px 25px rgba(22,163,74,0.5);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+            box-shadow:
+                0 0 0 1px rgba(22,163,74,0.8),
+                0 14px 35px rgba(22,163,74,0.7);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow:
+                0 0 0 1px rgba(22,163,74,0.9),
+                0 8px 20px rgba(22,163,74,0.5);
+        }
+
+        .btn-ghost {
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.35);
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            background: rgba(15,23,42,0.9);
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(30,64,175,0.25);
+            border-color: rgba(129,140,248,0.8);
+            color: #e0e7ff;
+        }
+
+        .btn-sm {
+            padding: 3px 8px;
+            font-size: 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(51,65,85,0.9);
+            background: rgba(15,23,42,0.95);
+            color: var(--muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+        }
+
+        .btn-sm:hover {
+            background: rgba(30,64,175,0.2);
+            border-color: rgba(129,140,248,0.8);
+            color: #e5e7eb;
+            transform: translateY(-0.5px);
+        }
+
+        .btn-danger {
+            border-color: rgba(248,113,113,0.9);
+            color: #fecaca;
+        }
+
+        .btn-danger:hover {
+            background: rgba(248,113,113,0.16);
+            color: #fee2e2;
+        }
+
+        /* Toolbar / stats */
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .filters {
+            display: inline-flex;
+            padding: 2px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(51,65,85,0.9);
+        }
+
+        .filter-chip {
+            font-size: 0.75rem;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.12s ease, color 0.12s ease;
+        }
+
+        .filter-chip.active {
+            background: rgba(79,70,229,0.3);
+            color: #e0e7ff;
+        }
+
+        .stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+        }
+
+        .badge {
+            padding: 2px 7px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.4);
+            color: var(--muted);
+            font-size: 0.75rem;
+        }
+
+        .progress {
+            position: relative;
+            width: 120px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(15,23,42,1);
+            overflow: hidden;
+            border: 1px solid rgba(51,65,85,1);
+        }
+
+        .progress-fill {
+            position: absolute;
+            inset: 0;
+            width: 0;
+            border-radius: inherit;
+            background: linear-gradient(90deg, rgba(34,197,94,0.1), rgba(34,197,94,0.95));
+            box-shadow: 0 0 18px rgba(34,197,94,0.9);
+            transition: width 0.18s ease-out;
+        }
+
+        /* Table de tâches */
+
+        .table-wrapper {
+            border-radius: 14px;
+            border: 1px solid rgba(51,65,85,0.9);
+            overflow: hidden;
+            background: radial-gradient(circle at top, rgba(15,23,42,0.96), rgba(15,23,42,1));
+            box-shadow:
+                0 1px 0 rgba(148,163,184,0.12),
+                0 18px 40px rgba(15,23,42,0.9);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        thead {
+            background: rgba(15,23,42,0.98);
+        }
+
+        th, td {
+            padding: 9px 10px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 500;
+            color: var(--muted);
+            border-bottom: 1px solid rgba(51,65,85,0.9);
+            white-space: nowrap;
+            font-size: 0.78rem;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(30,41,59,0.8);
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: rgba(30,64,175,0.1);
+        }
+
+        .todo-title {
+            font-weight: 500;
+        }
+
+        .todo-title.completed {
+            text-decoration: line-through;
+            color: rgba(148,163,184,0.9);
+        }
+
+        .todo-desc {
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(34,197,94,0.5);
+            color: #bbf7d0;
+            background: rgba(22,163,74,0.12);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-pill.off {
+            border-color: rgba(148,163,184,0.7);
+            color: rgba(156,163,175,0.95);
+            background: rgba(15,23,42,0.96);
+        }
+
+        .status-dot-small {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .status-pill.off .status-dot-small {
+            background: rgba(148,163,184,0.9);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 18px 12px 20px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 14px;
+            right: 14px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: rgba(15,23,42,0.98);
+            color: var(--text);
+            font-size: 0.8rem;
+            border: 1px solid rgba(148,163,184,0.5);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.9);
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast.show {
+            display: inline-flex;
+        }
+
+        .toast.success {
+            border-color: rgba(34,197,94,0.8);
+            color: #bbf7d0;
+        }
+
+        .toast.error {
+            border-color: rgba(248,113,113,0.9);
+            color: #fee2e2;
+        }
+
+        .circle-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+        }
+
+        .id-pill {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid rgba(51,65,85,1);
+            color: var(--muted);
+            background: rgba(15,23,42,1);
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="glass">
+        <header>
+            <div class="title-block">
+                <h1>
+                    TodoList SOAP
+                    <span class="title-pill">Spring Boot · SOAP · HTML</span>
+                </h1>
+                <div class="subtitle">
+                    Gérez vos tâches via un service SOAP &amp; une interface web moderne.
+                </div>
+            </div>
+            <div>
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Backend SOAP actif
+                </div>
+            </div>
+        </header>
+
+        <div class="layout">
+            <!-- Colonne gauche : formulaire -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Nouvelle tâche</div>
+                        <div class="card-subtitle">Créer ou modifier une tâche existante.</div>
+                    </div>
+                    <div class="pill">Formulaire</div>
+                </div>
+
+                <form id="todo-form">
+                    <input type="hidden" id="todo-id">
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="title">Titre</label>
+                            <input type="text" id="title" placeholder="Ex : Réviser SOAP &amp; REST" required>
+                        </div>
+                        <div class="field">
+                            <label for="description">Catégorie / Tag (optionnel)</label>
+                            <input type="text" id="description" placeholder="Ex : Architecture, Devoir, Perso">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="extra">Notes (optionnel)</label>
+                        <textarea id="extra" placeholder="Détails supplémentaires, lien, échéance..."></textarea>
+                    </div>
+
+                    <div class="actions-row">
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="completed">
+                            <label for="completed">Marquer comme terminée</label>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn-ghost" id="reset-btn">
+                                ⟳ Réinitialiser
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                <span>✓ Enregistrer</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Colonne droite : liste -->
+            <section class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Liste des tâches</div>
+                        <div class="card-subtitle">Visualisez, filtrez et gérez vos tâches.</div>
+                    </div>
+                    <div class="pill">Vue</div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="filters">
+                        <button class="filter-chip active" data-filter="all">Toutes</button>
+                        <button class="filter-chip" data-filter="active">Actives</button>
+                        <button class="filter-chip" data-filter="done">Terminées</button>
+                    </div>
+                    <div class="stats">
+                        <div class="badge" id="stats-text">0 tâche</div>
+                        <div class="progress">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th style="width:60px;">ID</th>
+                            <th>Tâche</th>
+                            <th style="width:110px;">Statut</th>
+                            <th style="width:130px; text-align:right;">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="todo-body">
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                Chargement des tâches...
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <span class="circle-icon">!</span>
+        <span id="toast-text"></span>
+    </div>
+</div>
+
+<script>
+    const SOAP_ENDPOINT = "/ws"; // même port / contexte que l'app
+    const NAMESPACE = "http://example.com/soaptodolist/todo";
+
+    let todos = [];
+    let filter = "all";
+
+    // --- UI helpers -------------------------------------------------------
+
+    function showToast(message, type = "success") {
+        const toast = document.getElementById("toast");
+        const text = document.getElementById("toast-text");
+        toast.classList.remove("success", "error");
+        toast.classList.add(type);
+        text.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    function updateStats() {
+        const statsText = document.getElementById("stats-text");
+        const progressFill = document.getElementById("progress-fill");
+        const total = todos.length;
+        const completed = todos.filter(t => t.completed).length;
+        statsText.textContent =
+            total === 0
+                ? "Aucune tâche"
+                : `${completed}/${total} terminée${total > 1 ? "s" : ""}`;
+        const pct = total === 0 ? 0 : (completed / total) * 100;
+        progressFill.style.width = pct.toFixed(0) + "%";
+    }
+
+    function getFilteredTodos() {
+        if (filter === "active") {
+            return todos.filter(t => !t.completed);
+        }
+        if (filter === "done") {
+            return todos.filter(t => t.completed);
+        }
+        return todos.slice().sort((a, b) => a.id - b.id);
+    }
+
+    function renderTodos() {
+        const tbody = document.getElementById("todo-body");
+        const items = getFilteredTodos();
+
+        if (items.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        Aucune tâche pour ce filtre. Ajoutez-en une ou changez de vue.
+                    </td>
+                </tr>
+            `;
+            updateStats();
+            return;
+        }
+
+        tbody.innerHTML = "";
+        for (const todo of items) {
+            const tr = document.createElement("tr");
+
+            const tdId = document.createElement("td");
+            tdId.innerHTML = `<span class="id-pill">#${todo.id}</span>`;
+
+            const tdTitle = document.createElement("td");
+            const titleSpan = document.createElement("div");
+            titleSpan.className = "todo-title" + (todo.completed ? " completed" : "");
+            titleSpan.textContent = todo.title || "(Sans titre)";
+            const descDiv = document.createElement("div");
+            descDiv.className = "todo-desc";
+            const descText = [];
+            if (todo.description) descText.push(todo.description);
+            if (todo.extra) descText.push(todo.extra);
+            descDiv.textContent = descText.join(" · ");
+            tdTitle.appendChild(titleSpan);
+            if (descText.length > 0) tdTitle.appendChild(descDiv);
+
+            const tdStatus = document.createElement("td");
+            const pill = document.createElement("span");
+            pill.className = "status-pill" + (todo.completed ? "" : " off");
+            pill.innerHTML = `
+                <span class="status-dot-small"></span>
+                ${todo.completed ? "Terminée" : "Active"}
+            `;
+            tdStatus.appendChild(pill);
+
+            const tdActions = document.createElement("td");
+            tdActions.style.textAlign = "right";
+            const editBtn = document.createElement("button");
+            editBtn.className = "btn-sm";
+            editBtn.textContent = "✏️ Modifier";
+            editBtn.addEventListener("click", () => fillFormForEdit(todo));
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-sm btn-danger";
+            delBtn.textContent = "🗑 Supprimer";
+            delBtn.addEventListener("click", () => deleteTodo(todo.id));
+            tdActions.appendChild(editBtn);
+            tdActions.appendChild(delBtn);
+
+            tr.appendChild(tdId);
+            tr.appendChild(tdTitle);
+            tr.appendChild(tdStatus);
+            tr.appendChild(tdActions);
+            tbody.appendChild(tr);
+        }
+
+        updateStats();
+    }
+
+    function resetForm() {
+        document.getElementById("todo-id").value = "";
+        document.getElementById("title").value = "";
+        document.getElementById("description").value = "";
+        document.getElementById("extra").value = "";
+        document.getElementById("completed").checked = false;
+    }
+
+    function fillFormForEdit(todo) {
+        document.getElementById("todo-id").value = todo.id;
+        document.getElementById("title").value = todo.title || "";
+        document.getElementById("description").value = todo.description || "";
+        document.getElementById("extra").value = todo.extra || "";
+        document.getElementById("completed").checked = !!todo.completed;
+    }
+
+    // --- SOAP helpers -----------------------------------------------------
+
+    function buildEnvelope(bodyContent) {
+        return `
+            <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="${NAMESPACE}">
+                <soapenv:Header/>
+                <soapenv:Body>
+                    ${bodyContent}
+                </soapenv:Body>
+            </soapenv:Envelope>
+        `.trim();
+    }
+
+    function getTextNS(element, localName) {
+        const node = element.getElementsByTagNameNS("*", localName)[0];
+        return node ? node.textContent : "";
+    }
+
+    async function callSoap(body) {
+        const response = await fetch(SOAP_ENDPOINT, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/xml;charset=UTF-8",
+                "Accept": "text/xml"
+            },
+            body: body
+        });
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+        const text = await response.text();
+        return new window.DOMParser().parseFromString(text, "text/xml");
+    }
+
+    async function loadTodosFromSoap() {
+        const envelope = buildEnvelope(`<tns:getTodosRequest/>`);
+        const xml = await callSoap(envelope);
+
+        const todoNodes = Array.from(xml.getElementsByTagNameNS("*", "todos"));
+        const result = [];
+        for (const node of todoNodes) {
+            const id = parseInt(getTextNS(node, "id") || "0", 10);
+            const title = getTextNS(node, "title") || "";
+            const description = getTextNS(node, "description") || "";
+            const completedStr = getTextNS(node, "completed") || "false";
+            result.push({
+                id: isNaN(id) ? Date.now() : id,
+                title,
+                description,
+                extra: "",
+                completed: completedStr === "true"
+            });
+        }
+        todos = result;
+    }
+
+    async function createOrUpdateSoap(todo) {
+        if (todo.id) {
+            // update
+            const body = buildEnvelope(`
+                <tns:updateTodoRequest>
+                    <tns:id>${todo.id}</tns:id>
+                    <tns:title>${escapeXml(todo.title)}</tns:title>
+                    <tns:description>${escapeXml(todo.description || "")}</tns:description>
+                    <tns:completed>${todo.completed}</tns:completed>
+                </tns:updateTodoRequest>
+            `);
+            await callSoap(body);
+        } else {
+            // create
+            const body = buildEnvelope(`
+                <tns:createTodoRequest>
+                    <tns:title>${escapeXml(todo.title)}</tns:title>
+                    <tns:description>${escapeXml(todo.description || "")}</tns:description>
+                </tns:createTodoRequest>
+            `);
+            await callSoap(body);
+        }
+    }
+
+    async function deleteFromSoap(id) {
+        const body = buildEnvelope(`
+            <tns:deleteTodoRequest>
+                <tns:id>${id}</tns:id>
+            </tns:deleteTodoRequest>
+        `);
+        await callSoap(body);
+    }
+
+    function escapeXml(value) {
+        return String(value || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&apos;");
+    }
+
+    // --- Fallback / seed --------------------------------------------------
+
+    function seedExampleTodos() {
+        todos = [
+            {
+                id: 1,
+                title: "Mettre en place le service SOAP",
+                description: "Architecture & configuration Spring-WS",
+                extra: "TodoPort · XSD · WSDL",
+                completed: true
+            },
+            {
+                id: 2,
+                title: "Relier l'interface HTML au backend",
+                description: "Appels SOAP depuis le navigateur",
+                extra: "fetch() · XML · parsing",
+                completed: false
+            },
+            {
+                id: 3,
+                title: "Ajouter validations & styles",
+                description: "Améliorer l'UX de la TodoList",
+                extra: "Filtres, stats, responsive",
+                completed: false
+            }
+        ];
+    }
+
+    // --- Actions ----------------------------------------------------------
+
+    async function loadTodos() {
+        try {
+            await loadTodosFromSoap();
+            if (todos.length === 0) {
+                seedExampleTodos();
+                showToast("Aucune tâche renvoyée par le SOAP, exemples chargés.", "error");
+            } else {
+                showToast("Tâches chargées depuis le service SOAP.", "success");
+            }
+        } catch (e) {
+            console.error("Erreur SOAP getTodos:", e);
+            if (todos.length === 0) {
+                seedExampleTodos();
+            }
+            showToast("Impossible de lire les tâches SOAP. Exemples chargés côté front.", "error");
+        }
+        renderTodos();
+    }
+
+    async function handleSubmit(event) {
+        event.preventDefault();
+        const idVal = document.getElementById("todo-id").value.trim();
+        const title = document.getElementById("title").value.trim();
+        const description = document.getElementById("description").value.trim();
+        const extra = document.getElementById("extra").value.trim();
+        const completed = document.getElementById("completed").checked;
+
+        if (!title) {
+            showToast("Le titre est obligatoire.", "error");
+            return;
+        }
+
+        const todo = {
+            id: idVal ? parseInt(idVal, 10) : 0,
+            title,
+            description,
+            extra,
+            completed
+        };
+
+        let usedFallback = false;
+
+        try {
+            await createOrUpdateSoap(todo);
+            await loadTodosFromSoap();
+        } catch (e) {
+            console.error("Erreur SOAP create/update:", e);
+            usedFallback = true;
+            if (!todo.id) {
+                const maxId = todos.reduce((acc, t) => Math.max(acc, t.id || 0), 0);
+                todo.id = maxId + 1;
+                todos.push(todo);
+            } else {
+                const idx = todos.findIndex(t => t.id === todo.id);
+                if (idx >= 0) {
+                    todos[idx] = todo;
+                } else {
+                    todos.push(todo);
+                }
+            }
+        }
+
+        resetForm();
+        renderTodos();
+
+        if (usedFallback) {
+            showToast("Sauvegarde côté front (SOAP indisponible).", "error");
+        } else {
+            showToast("Tâche enregistrée via SOAP.", "success");
+        }
+    }
+
+    async function deleteTodo(id) {
+        if (!confirm("Supprimer cette tâche ?")) return;
+        let usedFallback = false;
+        try {
+            await deleteFromSoap(id);
+            await loadTodosFromSoap();
+        } catch (e) {
+            console.error("Erreur SOAP delete:", e);
+            usedFallback = true;
+            todos = todos.filter(t => t.id !== id);
+        }
+        renderTodos();
+        showToast(
+            usedFallback ? "Suppression côté front uniquement." : "Tâche supprimée via SOAP.",
+            usedFallback ? "error" : "success"
+        );
+    }
+
+    // --- Events -----------------------------------------------------------
+
+    document.getElementById("todo-form").addEventListener("submit", handleSubmit);
+    document.getElementById("reset-btn").addEventListener("click", () => {
+        resetForm();
+        showToast("Formulaire réinitialisé.", "success");
+    });
+
+    document.querySelectorAll(".filter-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".filter-chip").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            filter = btn.dataset.filter || "all";
+            renderTodos();
+        });
+    });
+
+    window.addEventListener("load", () => {
+        loadTodos();
+    });
+</script>
+</body>
+</html>

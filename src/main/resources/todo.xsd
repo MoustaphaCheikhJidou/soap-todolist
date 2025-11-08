@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.com/soaptodolist/todo"
+           xmlns:tns="http://example.com/soaptodolist/todo"
+           elementFormDefault="qualified">
+
+    <xs:complexType name="Todo">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long"/>
+            <xs:element name="title" type="xs:string"/>
+            <xs:element name="description" type="xs:string" minOccurs="0"/>
+            <xs:element name="completed" type="xs:boolean"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="getTodosRequest" type="xs:anyType"/>
+
+    <xs:complexType name="GetTodosResponse">
+        <xs:sequence>
+            <xs:element name="todos" type="tns:Todo" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="getTodosResponse" type="tns:GetTodosResponse"/>
+
+    <xs:complexType name="GetTodoByIdRequest">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="getTodoByIdRequest" type="tns:GetTodoByIdRequest"/>
+
+    <xs:complexType name="GetTodoByIdResponse">
+        <xs:sequence>
+            <xs:element name="todo" type="tns:Todo" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="getTodoByIdResponse" type="tns:GetTodoByIdResponse"/>
+
+    <xs:complexType name="CreateTodoRequest">
+        <xs:sequence>
+            <xs:element name="title" type="xs:string"/>
+            <xs:element name="description" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="createTodoRequest" type="tns:CreateTodoRequest"/>
+
+    <xs:complexType name="CreateTodoResponse">
+        <xs:sequence>
+            <xs:element name="todo" type="tns:Todo"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="createTodoResponse" type="tns:CreateTodoResponse"/>
+
+    <xs:complexType name="UpdateTodoRequest">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long"/>
+            <xs:element name="title" type="xs:string"/>
+            <xs:element name="description" type="xs:string" minOccurs="0"/>
+            <xs:element name="completed" type="xs:boolean"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="updateTodoRequest" type="tns:UpdateTodoRequest"/>
+
+    <xs:complexType name="UpdateTodoResponse">
+        <xs:sequence>
+            <xs:element name="todo" type="tns:Todo"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="updateTodoResponse" type="tns:UpdateTodoResponse"/>
+
+    <xs:complexType name="DeleteTodoRequest">
+        <xs:sequence>
+            <xs:element name="id" type="xs:long"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="deleteTodoRequest" type="tns:DeleteTodoRequest"/>
+
+    <xs:complexType name="DeleteTodoResponse">
+        <xs:sequence>
+            <xs:element name="success" type="xs:boolean"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="deleteTodoResponse" type="tns:DeleteTodoResponse"/>
+
+</xs:schema>

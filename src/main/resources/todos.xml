@@ -1,0 +1,12 @@
+<todos>
+  <todo>
+    <id>1</id>
+    <title>Faire les courses</title>
+    <isCompleted>false</isCompleted>
+  </todo>
+  <todo>
+    <id>2</id>
+    <title>Réviser Spring Boot</title>
+    <isCompleted>true</isCompleted>
+  </todo>
+</todos>
